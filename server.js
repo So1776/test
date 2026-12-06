@@ -55,5 +55,5 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`Worldbuilding Wiki is running at http://localhost:${port}`);
+  console.log(`test website is running at http://localhost:${port}`);
 });
