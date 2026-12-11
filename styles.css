@@ -1,0 +1,53 @@
+:root {
+  --ink: #f2f7ff;
+  --muted: #b8c7d9;
+  --gold: #b8c9dc;
+  --silver: #d8e2ed;
+  --line: rgba(184, 201, 220, 0.45);
+  --panel: rgba(8, 28, 52, 0.94);
+  --blue: #55a9ff;
+}
+
+body {
+  color: var(--ink);
+  background:
+    linear-gradient(rgba(4, 20, 42, 0.82), rgba(3, 12, 27, 0.96)),
+    radial-gradient(circle at 18% 20%, #2f75a8 0, transparent 35%),
+    radial-gradient(circle at 82% 78%, #94a9bd 0, transparent 38%),
+    #07182d;
+}
+
+.page {
+  border-color: var(--line);
+  background: var(--panel);
+  box-shadow: 0 24px 70px rgba(0, 8, 20, 0.48);
+}
+
+.eyebrow,
+.catalogue,
+article h2,
+footer {
+  color: var(--gold);
+}
+
+.intro,
+.lede,
+article p {
+  color: var(--muted);
+}
+
+article {
+  border-left-color: var(--gold);
+  background: rgba(184, 201, 220, 0.055);
+}
+
+a {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+a:hover,
+a:focus-visible {
+  color: #07182d;
+  background: var(--silver);
+}
