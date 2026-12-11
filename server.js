@@ -4,7 +4,8 @@ const fs = require("fs");
 const port = process.env.PORT || 3000;
 
 http.createServer((request, response) => {
-  const file = request.url === "/" ? "index.html" : request.url.slice(1);
+  const pathname = new URL(request.url, "http://localhost").pathname;
+  const file = pathname === "/" ? "index.html" : pathname.slice(1);
 
   fs.readFile(file, (error, content) => {
     if (error) {
