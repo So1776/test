@@ -80,8 +80,7 @@
   <script>
     const categoryTitle = document.querySelector("#category-title");
     const categoryDescription = document.querySelector("#category-description");
-    const categoryParams = new URLSearchParams(window.location.search);
-    const categoryId = categoryParams.get("id") || categoryParams.get("Id") || categoryParams.get("ID");
+    const categoryId = new URLSearchParams(window.location.search).get("id");
 
     try {
       const categories = JSON.parse(localStorage.getItem("fah-archive-categories") || "[]");
