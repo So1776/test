@@ -231,10 +231,6 @@
         Category name
         <input id="category-name" name="name" type="text" maxlength="40" required>
       </label>
-      <label>
-        Page URL
-        <input id="category-url" name="url" type="text" maxlength="200" placeholder="Example.html or https://example.com" required>
-      </label>
       <div class="form-actions">
         <button id="cancel-category" type="button">Cancel</button>
         <button class="primary" type="submit">Add category</button>
@@ -248,7 +244,6 @@
     const categoryDialog = document.querySelector("#category-dialog");
     const categoryForm = document.querySelector("#category-form");
     const categoryName = document.querySelector("#category-name");
-    const categoryUrl = document.querySelector("#category-url");
     const cancelCategory = document.querySelector("#cancel-category");
     const storageKey = "fah-archive-categories";
 
@@ -265,14 +260,6 @@
       localStorage.setItem(storageKey, JSON.stringify(categories));
     }
 
-    function isSafeUrl(value) {
-      if (/^https?:\/\//i.test(value)) {
-        return true;
-      }
-
-      return !/^(?:javascript|data|vbscript):/i.test(value) && !value.startsWith("//");
-    }
-
     function renderCustomCategories() {
       categoryNav.querySelectorAll(".category-item").forEach((item) => item.remove());
 
@@ -281,7 +268,7 @@
         item.className = "category-item";
 
         const link = document.createElement("a");
-        link.href = category.url;
+        link.href = `Category.html?id=${encodeURIComponent(category.id)}`;
         link.textContent = category.name;
 
         const removeButton = document.createElement("button");
@@ -308,25 +295,23 @@
 
     cancelCategory.addEventListener("click", () => categoryDialog.close());
 
-    categoryUrl.addEventListener("input", () => categoryUrl.setCustomValidity(""));
+    categoryName.addEventListener("input", () => categoryName.setCustomValidity(""));
 
     categoryForm.addEventListener("submit", (event) => {
       event.preventDefault();
 
       const name = categoryName.value.trim();
-      const url = categoryUrl.value.trim();
-      if (!name || !url || !isSafeUrl(url)) {
-        categoryUrl.setCustomValidity(!isSafeUrl(url) ? "Use an HTTP(S) or relative page URL." : "");
+      if (!name) {
+        categoryName.setCustomValidity("Enter a category name.");
         categoryForm.reportValidity();
         return;
       }
-      categoryUrl.setCustomValidity("");
+      categoryName.setCustomValidity("");
 
       const categories = getCustomCategories();
       categories.push({
-        id: `${Date.now()}-${categories.length}`,
-        name,
-        url
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name
       });
       saveCustomCategories(categories);
       renderCustomCategories();
