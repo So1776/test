@@ -67,7 +67,8 @@
       gap: 12px;
     }
 
-    a {
+    a,
+    .add-category {
       padding: 12px 18px;
       color: var(--ink);
       border: 1px solid rgba(214, 182, 106, 0.55);
@@ -77,15 +78,116 @@
     }
 
     a:hover,
-    a:focus-visible {
+    a:focus-visible,
+    .add-category:hover,
+    .add-category:focus-visible {
       color: #11161b;
       background: var(--gold);
       outline: none;
     }
 
+    .category-item {
+      position: relative;
+    }
+
+    .category-item a {
+      display: block;
+    }
+
+    .remove-category {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid rgba(214, 182, 106, 0.55);
+      border-radius: 50%;
+      color: var(--ink);
+      background: #081c34;
+      font: 14px/1 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .category-item:hover .remove-category,
+    .category-item:focus-within .remove-category {
+      opacity: 1;
+    }
+
+    .add-category {
+      font: inherit;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    dialog {
+      width: min(420px, calc(100% - 32px));
+      border: 1px solid rgba(214, 182, 106, 0.55);
+      border-radius: 4px;
+      color: var(--ink);
+      background: #081c34;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
+    }
+
+    dialog::backdrop {
+      background: rgba(2, 12, 28, 0.78);
+    }
+
+    .category-form {
+      display: grid;
+      gap: 16px;
+      text-align: left;
+    }
+
+    .category-form h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .category-form label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .category-form input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(214, 182, 106, 0.55);
+      border-radius: 2px;
+      color: var(--ink);
+      background: rgba(2, 12, 28, 0.78);
+      font: inherit;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-actions button {
+      padding: 9px 14px;
+      border: 1px solid rgba(214, 182, 106, 0.55);
+      border-radius: 2px;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .form-actions .primary {
+      color: #081c34;
+      background: var(--gold);
+    }
+
     @media (max-width: 480px) {
       nav { flex-direction: column; }
-      a { width: 100%; }
+      a,
+      .category-item,
+      .add-category { width: 100%; }
     }
   </style>
   <link rel="stylesheet" href="styles.css">
@@ -97,7 +199,7 @@
       <p class="intro">
         An archive of worldbuilding for the FAH universe.
       </p>
-      <nav aria-label="Explore the website">
+      <nav id="category-nav" aria-label="Explore the website">
         <a href="Organizations.html">Organizations</a>
         <a href="Companies.html">Companies</a>
         <a href="In-Universe-Writings.html">In-universe writings</a>
@@ -106,8 +208,121 @@
         <a href="Stories.html">Stories</a>
         <a href="Nations.html">Nations</a>
         <a href="Bio-and-tech.html">Bio and tech</a>
+        <button id="add-category" class="add-category" type="button">+ Add category</button>
       </nav>
     </section>
   </main>
+
+  <dialog id="category-dialog" aria-labelledby="category-dialog-title">
+    <form id="category-form" class="category-form" method="dialog">
+      <h2 id="category-dialog-title">Add category</h2>
+      <label>
+        Category name
+        <input id="category-name" name="name" type="text" maxlength="40" required>
+      </label>
+      <label>
+        Page URL
+        <input id="category-url" name="url" type="text" maxlength="200" placeholder="Example.html or https://example.com" required>
+      </label>
+      <div class="form-actions">
+        <button id="cancel-category" type="button">Cancel</button>
+        <button class="primary" type="submit">Add category</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const categoryNav = document.querySelector("#category-nav");
+    const addCategoryButton = document.querySelector("#add-category");
+    const categoryDialog = document.querySelector("#category-dialog");
+    const categoryForm = document.querySelector("#category-form");
+    const categoryName = document.querySelector("#category-name");
+    const categoryUrl = document.querySelector("#category-url");
+    const cancelCategory = document.querySelector("#cancel-category");
+    const storageKey = "fah-archive-categories";
+
+    function getCustomCategories() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomCategories(categories) {
+      localStorage.setItem(storageKey, JSON.stringify(categories));
+    }
+
+    function isSafeUrl(value) {
+      if (/^https?:\/\//i.test(value)) {
+        return true;
+      }
+
+      return !/^(?:javascript|data|vbscript):/i.test(value) && !value.startsWith("//");
+    }
+
+    function renderCustomCategories() {
+      categoryNav.querySelectorAll(".category-item").forEach((item) => item.remove());
+
+      getCustomCategories().forEach((category) => {
+        const item = document.createElement("div");
+        item.className = "category-item";
+
+        const link = document.createElement("a");
+        link.href = category.url;
+        link.textContent = category.name;
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-category";
+        removeButton.textContent = "×";
+        removeButton.setAttribute("aria-label", `Remove ${category.name}`);
+        removeButton.addEventListener("click", () => {
+          const categories = getCustomCategories().filter((entry) => entry.id !== category.id);
+          saveCustomCategories(categories);
+          renderCustomCategories();
+        });
+
+        item.append(link, removeButton);
+        categoryNav.insertBefore(item, addCategoryButton);
+      });
+    }
+
+    addCategoryButton.addEventListener("click", () => {
+      categoryForm.reset();
+      categoryDialog.showModal();
+      categoryName.focus();
+    });
+
+    cancelCategory.addEventListener("click", () => categoryDialog.close());
+
+    categoryUrl.addEventListener("input", () => categoryUrl.setCustomValidity(""));
+
+    categoryForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const name = categoryName.value.trim();
+      const url = categoryUrl.value.trim();
+      if (!name || !url || !isSafeUrl(url)) {
+        categoryUrl.setCustomValidity(!isSafeUrl(url) ? "Use an HTTP(S) or relative page URL." : "");
+        categoryForm.reportValidity();
+        return;
+      }
+      categoryUrl.setCustomValidity("");
+
+      const categories = getCustomCategories();
+      categories.push({
+        id: `${Date.now()}-${categories.length}`,
+        name,
+        url
+      });
+      saveCustomCategories(categories);
+      renderCustomCategories();
+      categoryDialog.close();
+    });
+
+    renderCustomCategories();
+  </script>
 </body>
 </html>
