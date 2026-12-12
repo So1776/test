@@ -22,7 +22,7 @@
     }
 
     .page {
-      width: min(860px, 100%);
+      width: min(1120px, 100%);
       margin: 24px 0;
       padding: clamp(28px, 7vw, 68px);
       border: 1px solid var(--line);
@@ -40,13 +40,18 @@
     }
 
     #organization-description {
-      max-width: 650px;
       margin: 24px 0 36px;
       color: var(--muted);
       font-size: 1.12rem;
       line-height: 1.7;
       white-space: pre-wrap;
     }
+
+    #organization-description > :first-child { margin-top: 0; }
+    #organization-description > :last-child { margin-bottom: 0; }
+    #organization-description h2,
+    #organization-description h3 { color: var(--ink); }
+    #organization-description a { overflow-wrap: anywhere; }
 
     .editor-actions {
       display: flex;
@@ -93,7 +98,7 @@
 
     #page-editor {
       display: grid;
-      gap: 12px;
+      gap: 10px;
       margin: 24px 0 36px;
     }
 
@@ -102,16 +107,58 @@
       display: none;
     }
 
-    #page-text {
-      width: 100%;
-      min-height: 260px;
-      padding: 14px;
+    .formatting-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 2px 2px 0 0;
+      background: rgba(2, 12, 28, 0.55);
+    }
+
+    .formatting-toolbar button {
+      min-width: 38px;
+      min-height: 36px;
+      padding: 6px 10px;
       border: 1px solid var(--line);
       border-radius: 2px;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .formatting-toolbar button:hover,
+    .formatting-toolbar button:focus-visible {
+      color: #07182d;
+      background: var(--silver);
+      outline: none;
+    }
+
+    #page-text {
+      width: 100%;
+      min-height: min(60vh, 640px);
+      max-height: 75vh;
+      overflow: auto;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 0 0 2px 2px;
       color: var(--ink);
       background: rgba(2, 12, 28, 0.78);
       font: 1rem/1.7 Georgia, "Times New Roman", serif;
       resize: vertical;
+    }
+
+    #page-text:focus-visible {
+      outline: 2px solid var(--silver);
+      outline-offset: 2px;
+    }
+
+    #page-text:empty::before {
+      color: var(--muted);
+      content: "Write your page text here…";
+      pointer-events: none;
     }
 
     #editor-status {
@@ -148,11 +195,23 @@
   <main>
     <section class="page" aria-labelledby="organization-title">
       <h1 id="organization-title">Organization</h1>
-      <p id="organization-description">Loading organization…</p>
+      <div id="organization-description">Loading organization…</div>
       <button id="edit-page" type="button" hidden>Edit page text</button>
       <form id="page-editor" hidden>
         <label for="page-text">Page text</label>
-        <textarea id="page-text" maxlength="10000"></textarea>
+        <div class="formatting-toolbar" role="toolbar" aria-label="Text formatting">
+          <button type="button" data-command="bold" aria-label="Bold" title="Bold"><strong>B</strong></button>
+          <button type="button" data-command="italic" aria-label="Italic" title="Italic"><em>I</em></button>
+          <button type="button" data-command="underline" aria-label="Underline" title="Underline"><u>U</u></button>
+          <button type="button" data-command="formatBlock" data-value="h2" aria-label="Heading 2" title="Heading 2">H2</button>
+          <button type="button" data-command="formatBlock" data-value="h3" aria-label="Heading 3" title="Heading 3">H3</button>
+          <button type="button" data-command="formatBlock" data-value="p" aria-label="Paragraph" title="Paragraph">¶</button>
+          <button type="button" data-command="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list">• List</button>
+          <button type="button" data-command="insertOrderedList" aria-label="Numbered list" title="Numbered list">1. List</button>
+          <button type="button" data-command="formatBlock" data-value="blockquote" aria-label="Block quote" title="Block quote">Quote</button>
+          <button id="insert-link" type="button" aria-label="Insert link" title="Insert link">Link</button>
+        </div>
+        <div id="page-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Page text"></div>
         <div id="editor-actions" class="editor-actions">
           <button class="primary" type="submit">Save changes</button>
           <button id="cancel-edit" type="button">Cancel</button>
@@ -168,15 +227,77 @@
     const editPageButton = document.querySelector("#edit-page");
     const pageEditor = document.querySelector("#page-editor");
     const pageText = document.querySelector("#page-text");
+    const formattingToolbar = document.querySelector(".formatting-toolbar");
+    const insertLinkButton = document.querySelector("#insert-link");
     const cancelEditButton = document.querySelector("#cancel-edit");
     const editorStatus = document.querySelector("#editor-status");
     const organizationId = new URLSearchParams(window.location.search).get("id");
     const storageKey = "fah-archive-organizations";
     let organization;
 
+    const allowedTags = new Set([
+      "A", "B", "BLOCKQUOTE", "BR", "EM", "H2", "H3", "I", "LI", "OL", "P",
+      "STRONG", "U", "UL"
+    ]);
+
+    function safeLink(url) {
+      const value = url.trim();
+      if (!value) return null;
+      try {
+        const parsedUrl = new URL(value, document.baseURI);
+        return ["http:", "https:", "mailto:"].includes(parsedUrl.protocol) ? value : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function sanitizeNode(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return document.createTextNode(node.textContent);
+      }
+
+      if (node.nodeType !== Node.ELEMENT_NODE) {
+        return document.createDocumentFragment();
+      }
+
+      const tagName = node.tagName.toUpperCase();
+      if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "SVG", "MATH"].includes(tagName)) {
+        return document.createDocumentFragment();
+      }
+
+      const children = [...node.childNodes].map(sanitizeNode);
+      if (!allowedTags.has(tagName)) {
+        const fragment = document.createDocumentFragment();
+        children.forEach((child) => fragment.append(child));
+        return fragment;
+      }
+
+      const cleanNode = document.createElement(tagName.toLowerCase());
+      if (tagName === "A") {
+        const href = safeLink(node.getAttribute("href") || "");
+        if (href) {
+          cleanNode.setAttribute("href", href);
+          cleanNode.setAttribute("rel", "noopener noreferrer");
+        }
+      }
+      children.forEach((child) => cleanNode.append(child));
+      return cleanNode;
+    }
+
+    function sanitizeHtml(html) {
+      const parsed = new DOMParser().parseFromString(html, "text/html");
+      const cleanContent = document.createElement("div");
+      [...parsed.body.childNodes].map(sanitizeNode).forEach((node) => cleanContent.append(node));
+      return cleanContent.innerHTML;
+    }
+
     function renderOrganizationText() {
-      organizationDescription.textContent = organization.description
-        || "No text has been added to this page yet.";
+      if (typeof organization.contentHtml === "string") {
+        organizationDescription.innerHTML = sanitizeHtml(organization.contentHtml);
+      } else {
+        organizationDescription.textContent = organization.description
+          || "No text has been added to this page yet.";
+      }
     }
 
     try {
@@ -200,12 +321,41 @@
     }
 
     editPageButton.addEventListener("click", () => {
-      pageText.value = organization.description || "";
+      pageText.innerHTML = typeof organization.contentHtml === "string"
+        ? sanitizeHtml(organization.contentHtml)
+        : "";
+      if (typeof organization.contentHtml !== "string" && organization.description) {
+        pageText.textContent = organization.description;
+      }
       organizationDescription.hidden = true;
       editPageButton.hidden = true;
       pageEditor.hidden = false;
       editorStatus.textContent = "";
       pageText.focus();
+    });
+
+    formattingToolbar.addEventListener("mousedown", (event) => {
+      if (event.target.closest("button")) event.preventDefault();
+    });
+
+    formattingToolbar.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-command]");
+      if (!button) return;
+      pageText.focus();
+      document.execCommand(button.dataset.command, false, button.dataset.value || null);
+    });
+
+    insertLinkButton.addEventListener("click", () => {
+      const url = window.prompt("Enter a web address for the link:");
+      if (url === null) return;
+      const href = safeLink(url);
+      if (!href) {
+        editorStatus.textContent = "Enter a valid http, https, mailto, or relative link.";
+        return;
+      }
+      pageText.focus();
+      document.execCommand("createLink", false, href);
+      editorStatus.textContent = "";
     });
 
     cancelEditButton.addEventListener("click", () => {
@@ -234,7 +384,7 @@
         return;
       }
 
-      organizations[organizationIndex].description = pageText.value.trim();
+      organizations[organizationIndex].contentHtml = sanitizeHtml(pageText.innerHTML);
       try {
         localStorage.setItem(storageKey, JSON.stringify(organizations));
       } catch {
