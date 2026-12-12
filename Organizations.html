@@ -60,6 +60,129 @@
       line-height: 1.7;
     }
 
+    .organization-list {
+      display: grid;
+      gap: 12px;
+      margin: 24px 0 36px;
+    }
+
+    .organization-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 52px;
+    }
+
+    .organization-item a {
+      flex: 1;
+    }
+
+    .remove-organization {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--ink);
+      background: #081c34;
+      font: 14px/1 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .organization-item:hover .remove-organization,
+    .organization-item:focus-within .remove-organization {
+      opacity: 1;
+    }
+
+    .add-organization {
+      margin-bottom: 24px;
+      padding: 10px 14px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .add-organization:hover,
+    .add-organization:focus-visible {
+      color: #07182d;
+      background: var(--silver);
+      outline: none;
+    }
+
+    dialog {
+      width: min(460px, calc(100% - 32px));
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--ink);
+      background: #081c34;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
+    }
+
+    dialog::backdrop {
+      background: rgba(2, 12, 28, 0.78);
+    }
+
+    .organization-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .organization-form h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .organization-form label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .organization-form input,
+    .organization-form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink);
+      background: rgba(2, 12, 28, 0.78);
+      font: inherit;
+    }
+
+    .organization-form textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-actions button {
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .form-actions .primary {
+      color: #07182d;
+      background: var(--silver);
+    }
+
     .region-list {
       display: grid;
       gap: 16px;
@@ -120,6 +243,7 @@
       .page { margin: 12px 0; }
       footer { align-items: stretch; flex-direction: column; }
       a { text-align: center; }
+      .organization-item a { width: 100%; }
     }
   </style>
   <link rel="stylesheet" href="styles.css">
@@ -131,6 +255,8 @@
       <p class="body">
         Organizations of the FAH universe
       </p>
+      <div id="organization-list" class="organization-list" aria-label="Organizations"></div>
+      <button id="add-organization" class="add-organization" type="button">+ Add organization</button>
       <p class="body">
         <a href="index.html">back to the main page</a>
       </p>
@@ -139,5 +265,108 @@
       </footer>
     </section>
   </main>
+
+  <dialog id="organization-dialog" aria-labelledby="organization-dialog-title">
+    <form id="organization-form" class="organization-form" method="dialog">
+      <h2 id="organization-dialog-title">Add organization</h2>
+      <label>
+        Organization name
+        <input id="organization-name" name="name" type="text" maxlength="60" required>
+      </label>
+      <label>
+        Description
+        <textarea id="organization-description" name="description" maxlength="1000"></textarea>
+      </label>
+      <div class="form-actions">
+        <button id="cancel-organization" type="button">Cancel</button>
+        <button class="primary" type="submit">Add organization</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const organizationList = document.querySelector("#organization-list");
+    const addOrganizationButton = document.querySelector("#add-organization");
+    const organizationDialog = document.querySelector("#organization-dialog");
+    const organizationForm = document.querySelector("#organization-form");
+    const organizationName = document.querySelector("#organization-name");
+    const organizationDescription = document.querySelector("#organization-description");
+    const cancelOrganization = document.querySelector("#cancel-organization");
+    const storageKey = "fah-archive-organizations";
+
+    function getOrganizations() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOrganizations(organizations) {
+      localStorage.setItem(storageKey, JSON.stringify(organizations));
+    }
+
+    function renderOrganizations() {
+      organizationList.replaceChildren();
+
+      getOrganizations().forEach((organization) => {
+        const item = document.createElement("div");
+        item.className = "organization-item";
+
+        const link = document.createElement("a");
+        link.href = `Organization.html?id=${encodeURIComponent(organization.id)}`;
+        link.textContent = organization.name;
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-organization";
+        removeButton.textContent = "×";
+        removeButton.setAttribute("aria-label", `Remove ${organization.name}`);
+        removeButton.addEventListener("click", () => {
+          const organizations = getOrganizations().filter((entry) => entry.id !== organization.id);
+          saveOrganizations(organizations);
+          renderOrganizations();
+        });
+
+        item.append(link, removeButton);
+        organizationList.append(item);
+      });
+    }
+
+    addOrganizationButton.addEventListener("click", () => {
+      organizationForm.reset();
+      organizationDialog.showModal();
+      organizationName.focus();
+    });
+
+    cancelOrganization.addEventListener("click", () => organizationDialog.close());
+
+    organizationName.addEventListener("input", () => organizationName.setCustomValidity(""));
+
+    organizationForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const name = organizationName.value.trim();
+      if (!name) {
+        organizationName.setCustomValidity("Enter an organization name.");
+        organizationForm.reportValidity();
+        return;
+      }
+      organizationName.setCustomValidity("");
+
+      const organizations = getOrganizations();
+      organizations.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name,
+        description: organizationDescription.value.trim()
+      });
+      saveOrganizations(organizations);
+      renderOrganizations();
+      organizationDialog.close();
+    });
+
+    renderOrganizations();
+  </script>
 </body>
 </html>
