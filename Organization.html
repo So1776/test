@@ -48,6 +48,78 @@
       white-space: pre-wrap;
     }
 
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 24px;
+    }
+
+    .editor-actions button {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #edit-page {
+      margin: 0 0 24px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #edit-page:hover,
+    #edit-page:focus-visible {
+      color: #07182d;
+      background: var(--silver);
+      outline: none;
+    }
+
+    .editor-actions button:hover,
+    .editor-actions button:focus-visible,
+    .editor-actions .primary {
+      color: #07182d;
+      background: var(--silver);
+      outline: none;
+    }
+
+    #page-editor {
+      display: grid;
+      gap: 12px;
+      margin: 24px 0 36px;
+    }
+
+    #page-editor[hidden],
+    #editor-actions[hidden] {
+      display: none;
+    }
+
+    #page-text {
+      width: 100%;
+      min-height: 260px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink);
+      background: rgba(2, 12, 28, 0.78);
+      font: 1rem/1.7 Georgia, "Times New Roman", serif;
+      resize: vertical;
+    }
+
+    #editor-status {
+      min-height: 1.5em;
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+
     a {
       display: inline-block;
       padding: 10px 14px;
@@ -77,25 +149,47 @@
     <section class="page" aria-labelledby="organization-title">
       <h1 id="organization-title">Organization</h1>
       <p id="organization-description">Loading organization…</p>
+      <button id="edit-page" type="button" hidden>Edit page text</button>
+      <form id="page-editor" hidden>
+        <label for="page-text">Page text</label>
+        <textarea id="page-text" maxlength="10000"></textarea>
+        <div id="editor-actions" class="editor-actions">
+          <button class="primary" type="submit">Save changes</button>
+          <button id="cancel-edit" type="button">Cancel</button>
+        </div>
+      </form>
+      <p id="editor-status" role="status" aria-live="polite"></p>
       <a href="Organizations.html">Back to organizations</a>
     </section>
   </main>
   <script>
     const organizationTitle = document.querySelector("#organization-title");
     const organizationDescription = document.querySelector("#organization-description");
+    const editPageButton = document.querySelector("#edit-page");
+    const pageEditor = document.querySelector("#page-editor");
+    const pageText = document.querySelector("#page-text");
+    const cancelEditButton = document.querySelector("#cancel-edit");
+    const editorStatus = document.querySelector("#editor-status");
     const organizationId = new URLSearchParams(window.location.search).get("id");
+    const storageKey = "fah-archive-organizations";
+    let organization;
+
+    function renderOrganizationText() {
+      organizationDescription.textContent = organization.description
+        || "No text has been added to this page yet.";
+    }
 
     try {
-      const organizations = JSON.parse(localStorage.getItem("fah-archive-organizations") || "[]");
-      const organization = Array.isArray(organizations)
+      const organizations = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      organization = Array.isArray(organizations)
         ? organizations.find((entry) => entry.id === organizationId)
         : null;
 
       if (organization) {
         organizationTitle.textContent = organization.name;
-        organizationDescription.textContent = organization.description
-          || "No description has been added for this organization.";
+        renderOrganizationText();
         document.title = `FAH ${organization.name}`;
+        editPageButton.hidden = false;
       } else {
         organizationTitle.textContent = "Organization not found";
         organizationDescription.textContent = "This organization may have been removed.";
@@ -104,6 +198,57 @@
       organizationTitle.textContent = "Organization unavailable";
       organizationDescription.textContent = "The saved organization could not be loaded.";
     }
+
+    editPageButton.addEventListener("click", () => {
+      pageText.value = organization.description || "";
+      organizationDescription.hidden = true;
+      editPageButton.hidden = true;
+      pageEditor.hidden = false;
+      editorStatus.textContent = "";
+      pageText.focus();
+    });
+
+    cancelEditButton.addEventListener("click", () => {
+      pageEditor.hidden = true;
+      organizationDescription.hidden = false;
+      editPageButton.hidden = false;
+      editorStatus.textContent = "";
+    });
+
+    pageEditor.addEventListener("submit", (event) => {
+      event.preventDefault();
+      let organizations;
+      try {
+        organizations = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      } catch {
+        editorStatus.textContent = "Your changes could not be saved in this browser.";
+        return;
+      }
+
+      const organizationIndex = Array.isArray(organizations)
+        ? organizations.findIndex((entry) => entry.id === organizationId)
+        : -1;
+
+      if (organizationIndex < 0) {
+        editorStatus.textContent = "This organization could not be found. Your changes were not saved.";
+        return;
+      }
+
+      organizations[organizationIndex].description = pageText.value.trim();
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(organizations));
+      } catch {
+        editorStatus.textContent = "Your changes could not be saved in this browser.";
+        return;
+      }
+
+      organization = organizations[organizationIndex];
+      renderOrganizationText();
+      pageEditor.hidden = true;
+      organizationDescription.hidden = false;
+      editPageButton.hidden = false;
+      editorStatus.textContent = "Changes saved.";
+    });
   </script>
 </body>
 </html>
