@@ -129,6 +129,11 @@
       cursor: pointer;
     }
 
+    .formatting-toolbar button[aria-pressed="true"] {
+      color: #07182d;
+      background: var(--silver);
+    }
+
     .text-color-picker {
       display: inline-flex;
       align-items: center;
@@ -236,6 +241,10 @@
           <button type="button" data-command="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list">• List</button>
           <button type="button" data-command="insertOrderedList" aria-label="Numbered list" title="Numbered list">1. List</button>
           <button type="button" data-command="formatBlock" data-value="blockquote" aria-label="Block quote" title="Block quote">Quote</button>
+          <button type="button" data-command="justifyLeft" aria-label="Align left" title="Align left" aria-pressed="false">⇤</button>
+          <button type="button" data-command="justifyCenter" aria-label="Align center" title="Align center" aria-pressed="false">↔</button>
+          <button type="button" data-command="justifyRight" aria-label="Align right" title="Align right" aria-pressed="false">⇥</button>
+          <button type="button" data-command="justifyFull" aria-label="Justify text" title="Justify text" aria-pressed="false">☷</button>
           <button id="insert-link" type="button" aria-label="Insert link" title="Insert link">Link</button>
           <label class="text-color-picker" for="text-color" title="Change text color">
             <span aria-hidden="true">A</span>
@@ -271,6 +280,10 @@
       "A", "B", "BLOCKQUOTE", "BR", "EM", "FONT", "H2", "H3", "I", "LI", "OL",
       "P", "SPAN", "STRONG", "U", "UL"
     ]);
+    const alignableTags = new Set(["BLOCKQUOTE", "H2", "H3", "LI", "P"]);
+    const alignmentCommands = new Set([
+      "justifyLeft", "justifyCenter", "justifyRight", "justifyFull"
+    ]);
     let savedSelection = null;
 
     function safeLink(url) {
@@ -293,6 +306,10 @@
       const channels = rgb.slice(1).map(Number);
       if (channels.some((channel) => channel > 255)) return null;
       return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+    }
+
+    function safeTextAlignment(alignment) {
+      return ["left", "center", "right", "justify"].includes(alignment) ? alignment : null;
     }
 
     function sanitizeNode(node) {
@@ -322,6 +339,10 @@
           tagName === "FONT" ? node.getAttribute("color") || "" : node.style.color
         );
         if (color) cleanNode.style.color = color;
+      }
+      if (alignableTags.has(tagName)) {
+        const alignment = safeTextAlignment(node.style.textAlign);
+        if (alignment) cleanNode.style.textAlign = alignment;
       }
 
       if (tagName === "A") {
@@ -412,6 +433,14 @@
       if (!button) return;
       pageText.focus();
       document.execCommand(button.dataset.command, false, button.dataset.value || null);
+      if (alignmentCommands.has(button.dataset.command)) {
+        formattingToolbar.querySelectorAll("[data-command^='justify']").forEach((alignmentButton) => {
+          alignmentButton.setAttribute(
+            "aria-pressed",
+            String(alignmentButton === button)
+          );
+        });
+      }
     });
 
     insertLinkButton.addEventListener("click", () => {
