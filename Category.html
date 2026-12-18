@@ -68,39 +68,30 @@
     }
   </style>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="category-content.css">
 </head>
 <body>
   <main>
-    <section class="page" aria-labelledby="category-title">
-      <h1 id="category-title">Category</h1>
+    <section class="page" aria-labelledby="page-title" data-custom-category="true" data-category-id="" data-category-name="">
+      <h1 id="page-title">Category</h1>
       <p id="category-description">Loading category…</p>
+      <div id="entry-list" class="category-entry-list" aria-label="Category pages"></div>
+      <button id="add-entry" class="add-entry" type="button">+ Add page</button>
+      <p id="category-entry-list-status" role="status" aria-live="polite"></p>
       <a href="index.html">Back to the archive</a>
     </section>
   </main>
-  <script>
-    const categoryTitle = document.querySelector("#category-title");
-    const categoryDescription = document.querySelector("#category-description");
-    const categoryParams = new URLSearchParams(window.location.search);
-    const categoryId = categoryParams.get("id") || categoryParams.get("Id") || categoryParams.get("ID");
-
-    try {
-      const categories = JSON.parse(localStorage.getItem("fah-archive-categories") || "[]");
-      const category = Array.isArray(categories)
-        ? categories.find((entry) => entry.id === categoryId)
-        : null;
-
-      if (category) {
-        categoryTitle.textContent = category.name;
-        categoryDescription.textContent = `${category.name} in the FAH universe.`;
-        document.title = `FAH ${category.name}`;
-      } else {
-        categoryTitle.textContent = "Category not found";
-        categoryDescription.textContent = "This category may have been removed.";
-      }
-    } catch {
-      categoryTitle.textContent = "Category unavailable";
-      categoryDescription.textContent = "The saved category could not be loaded.";
-    }
-  </script>
+  <dialog id="entry-dialog" class="category-entry-dialog" aria-labelledby="entry-dialog-title">
+    <form id="entry-form" class="category-entry-form" method="dialog">
+      <h2 id="entry-dialog-title">Add page</h2>
+      <label>Page title<input id="entry-name" name="name" type="text" maxlength="80" required></label>
+      <label>Description<textarea id="entry-description" name="description" maxlength="1000"></textarea></label>
+      <div class="category-entry-actions">
+        <button id="cancel-entry" type="button">Cancel</button>
+        <button class="primary" type="submit">Add page</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="category-list.js"></script>
 </body>
 </html>
