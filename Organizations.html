@@ -4,259 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FAH Organizations</title>
-  <style>
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Georgia, "Times New Roman", serif;
-      color: var(--ink);
-      background:
-        linear-gradient(rgba(2, 38, 21, 0.82), rgba(3, 24, 14, 0.96)),
-        radial-gradient(circle at 18% 20%, #2f7d46 0, transparent 35%),
-        radial-gradient(circle at 82% 78%, #8a7428 0, transparent 38%),
-        #082417;
-    }
-
-    main {
-      min-height: 100vh;
-      display: grid;
-      place-items: start center;
-      padding: 24px;
-    }
-
-    .page {
-      width: min(860px, 100%);
-      margin: 24px 0;
-      padding: clamp(28px, 7vw, 68px);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      background: var(--panel);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
-    }
-
-    .eyebrow {
-      margin: 0 0 12px;
-      color: var(--gold);
-      font-size: 0.78rem;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2.6rem, 8vw, 5rem);
-      line-height: 0.95;
-      letter-spacing: -0.04em;
-    }
-
-    .lede {
-      max-width: 650px;
-      margin: 24px 0 36px;
-      color: var(--muted);
-      font-size: 1.12rem;
-      line-height: 1.7;
-    }
-
-    .organization-list {
-      display: grid;
-      gap: 12px;
-      margin: 24px 0 36px;
-    }
-
-    .organization-item {
-      position: relative;
-      display: flex;
-      align-items: center;
-      min-height: 52px;
-    }
-
-    .organization-item a {
-      flex: 1;
-    }
-
-    .remove-organization {
-      position: absolute;
-      top: -7px;
-      right: -7px;
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      color: var(--ink);
-      background: #081c34;
-      font: 14px/1 Georgia, "Times New Roman", serif;
-      cursor: pointer;
-      opacity: 0;
-      transition: opacity 160ms ease;
-    }
-
-    .organization-item:hover .remove-organization,
-    .organization-item:focus-within .remove-organization {
-      opacity: 1;
-    }
-
-    .add-organization {
-      margin-bottom: 24px;
-      padding: 10px 14px;
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      background: transparent;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .add-organization:hover,
-    .add-organization:focus-visible {
-      color: #07182d;
-      background: var(--silver);
-      outline: none;
-    }
-
-    dialog {
-      width: min(460px, calc(100% - 32px));
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      color: var(--ink);
-      background: #081c34;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
-    }
-
-    dialog::backdrop {
-      background: rgba(2, 12, 28, 0.78);
-    }
-
-    .organization-form {
-      display: grid;
-      gap: 16px;
-    }
-
-    .organization-form h2 {
-      margin: 0;
-      font-size: 1.5rem;
-    }
-
-    .organization-form label {
-      display: grid;
-      gap: 6px;
-      color: var(--muted);
-    }
-
-    .organization-form input,
-    .organization-form textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      color: var(--ink);
-      background: rgba(2, 12, 28, 0.78);
-      font: inherit;
-    }
-
-    .organization-form textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    .form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    .form-actions button {
-      padding: 9px 14px;
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      color: var(--ink);
-      background: transparent;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .form-actions .primary {
-      color: #07182d;
-      background: var(--silver);
-    }
-
-    .region-list {
-      display: grid;
-      gap: 16px;
-    }
-
-    article {
-      padding: 20px 22px;
-      border-left: 3px solid var(--gold);
-      background: rgba(255, 244, 194, 0.035);
-    }
-
-    article h2 {
-      margin: 0 0 8px;
-      font-size: 1.45rem;
-    }
-
-    article p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-
-    footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-top: 36px;
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
-    }
-
-    a {
-      padding: 10px 14px;
-      color: var(--ink);
-      border: 1px solid rgba(214, 182, 106, 0.55);
-      border-radius: 2px;
-      text-decoration: none;
-      transition: 160ms ease;
-    }
-
-    a:hover,
-    a:focus-visible {
-      color: #11161b;
-      background: var(--gold);
-      outline: none;
-    }
-
-    .catalogue {
-      color: var(--muted);
-      font-size: 0.8rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    @media (max-width: 480px) {
-      main { padding: 12px; }
-      .page { margin: 12px 0; }
-      footer { align-items: stretch; flex-direction: column; }
-      a { text-align: center; }
-      .organization-item a { width: 100%; }
-    }
-  </style>
+  <link rel="stylesheet" href="layout.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="category-content.css">
 </head>
 <body>
   <main>
-    <section class="page" aria-labelledby="page-title">
+    <section class="page" aria-labelledby="page-title" data-category-id="organization" data-category-name="Organization" data-category-href="Organizations.html">
       <h1 id="page-title">Organizations</h1>
-      <p class="body">
+      <p class="body" id="category-description">
         Organizations of the FAH universe
       </p>
-      <div id="organization-list" class="organization-list" aria-label="Organizations"></div>
-      <button id="add-organization" class="add-organization" type="button">+ Add organization</button>
+      <div id="entry-list" class="category-entry-list" aria-label="Organizations"></div>
+      <button id="add-entry" class="add-entry" type="button">+ Add page</button>
+      <p id="category-entry-list-status" role="status" aria-live="polite"></p>
       <p class="body">
         <a href="index.html">back to the main page</a>
       </p>
@@ -265,25 +26,17 @@
       </footer>
     </section>
   </main>
-
-  <dialog id="organization-dialog" aria-labelledby="organization-dialog-title">
-    <form id="organization-form" class="organization-form" method="dialog">
-      <h2 id="organization-dialog-title">Add organization</h2>
-      <label>
-        Organization name
-        <input id="organization-name" name="name" type="text" maxlength="60" required>
-      </label>
-      <label>
-        Description
-        <textarea id="organization-description" name="description" maxlength="1000"></textarea>
-      </label>
-      <div class="form-actions">
-        <button id="cancel-organization" type="button">Cancel</button>
-        <button class="primary" type="submit">Add organization</button>
+  <dialog id="entry-dialog" class="category-entry-dialog" aria-labelledby="entry-dialog-title">
+    <form id="entry-form" class="category-entry-form" method="dialog">
+      <h2 id="entry-dialog-title">Add page</h2>
+      <label>Page title<input id="entry-name" name="name" type="text" maxlength="80" required></label>
+      <label>Description<textarea id="entry-description" name="description" maxlength="1000"></textarea></label>
+      <div class="category-entry-actions">
+        <button id="cancel-entry" type="button">Cancel</button>
+        <button class="primary" type="submit">Add page</button>
       </div>
     </form>
   </dialog>
-
-  <script src="organizations.js"></script>
+  <script src="category-list.js"></script>
 </body>
 </html>
