@@ -123,14 +123,18 @@
     }
   </style>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="category-content.css">
 </head>
 <body>
   <main>
-    <section class="page" aria-labelledby="page-title">
+    <section class="page" aria-labelledby="page-title" data-category-id="star-regions" data-category-name="Star Regions" data-category-href="Star-Regions.html">
       <h1 id="page-title">Star Regions</h1>
-      <p class="body">
+      <p class="body" id="category-description">
         Star Regions of the FAH universe
       </p>
+      <div id="entry-list" class="category-entry-list" aria-label="Star Regions"></div>
+      <button id="add-entry" class="add-entry" type="button">+ Add page</button>
+      <p id="category-entry-list-status" role="status" aria-live="polite"></p>
       <p class="body">
         <a href="index.html">back to the main page</a>
       </p>
@@ -139,5 +143,17 @@
       </footer>
     </section>
   </main>
+  <dialog id="entry-dialog" class="category-entry-dialog" aria-labelledby="entry-dialog-title">
+    <form id="entry-form" class="category-entry-form" method="dialog">
+      <h2 id="entry-dialog-title">Add page</h2>
+      <label>Page title<input id="entry-name" name="name" type="text" maxlength="80" required></label>
+      <label>Description<textarea id="entry-description" name="description" maxlength="1000"></textarea></label>
+      <div class="category-entry-actions">
+        <button id="cancel-entry" type="button">Cancel</button>
+        <button class="primary" type="submit">Add page</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="category-list.js"></script>
 </body>
 </html>
