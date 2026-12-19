@@ -1,0 +1,163 @@
+    * { box-sizing: border-box; }
+
+    main {
+      min-height: 100vh;
+      display: grid;
+      place-items: start center;
+      padding: 24px;
+    }
+
+    .page {
+      width: min(1120px, 100%);
+      margin: 24px 0;
+      padding: clamp(28px, 7vw, 68px);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.6rem, 8vw, 5rem);
+      line-height: 0.95;
+      overflow-wrap: anywhere;
+    }
+
+    #entry-content {
+      margin: 24px 0 36px;
+      color: var(--muted);
+      font-size: 1.12rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    #entry-content h2,
+    #entry-content h3 { color: var(--ink); }
+    #entry-content a { overflow-wrap: anywhere; }
+
+    #edit-page,
+    .editor-actions button,
+    .formatting-toolbar button {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #edit-page:hover,
+    #edit-page:focus-visible,
+    .editor-actions button:hover,
+    .editor-actions button:focus-visible,
+    .formatting-toolbar button:hover,
+    .formatting-toolbar button:focus-visible,
+    .editor-actions .primary {
+      color: #07182d;
+      background: var(--silver);
+      outline: none;
+    }
+
+    #page-editor {
+      display: grid;
+      gap: 10px;
+      margin: 24px 0 36px;
+    }
+
+    #page-editor[hidden],
+    #edit-page[hidden] { display: none; }
+
+    .formatting-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      background: rgba(2, 12, 28, 0.55);
+    }
+
+    .formatting-toolbar button {
+      min-width: 38px;
+      min-height: 36px;
+      padding: 6px 10px;
+    }
+
+    .formatting-toolbar button[aria-pressed="true"] {
+      color: #07182d;
+      background: var(--silver);
+    }
+
+    .text-color-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    #text-color {
+      width: 28px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #page-text {
+      width: 100%;
+      min-height: min(60vh, 640px);
+      max-height: 75vh;
+      overflow: auto;
+      padding: 14px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: rgba(2, 12, 28, 0.78);
+      font: 1rem/1.7 Georgia, "Times New Roman", serif;
+      resize: vertical;
+    }
+
+    #page-text:focus-visible {
+      outline: 2px solid var(--silver);
+      outline-offset: 2px;
+    }
+
+    #page-text:empty::before {
+      color: var(--muted);
+      content: "Write your page text here…";
+      pointer-events: none;
+    }
+
+    .editor-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    #editor-status {
+      min-height: 1.5em;
+      color: var(--muted);
+    }
+
+    #back-to-category {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    #back-to-category:hover,
+    #back-to-category:focus-visible {
+      color: #07182d;
+      background: var(--silver);
+      outline: none;
+    }
+
+    @media (max-width: 480px) {
+      main { padding: 12px; }
+      .page { margin: 12px 0; }
+    }
